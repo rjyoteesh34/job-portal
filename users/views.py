@@ -75,3 +75,24 @@ def track_profile_view(request, profile_id):
         return Response({'status': 'tracked'})
     except Profile.DoesNotExist:
         return Response({'error': 'Profile not found'}, status=404)
+
+@api_view(['GET'])
+@permission_classes([permissions.IsAuthenticated])
+def my_applications(request):
+    from jobs.models import Application
+    from jobs.serializers import ApplicationSerializer
+    applications = Application.objects.filter(
+        applicant=request.user
+    ).select_related('job').order_by('-applied_at')
+    
+    data = []
+    for app in applications:
+        data.append({
+            'id': app.id,
+            'job_title': app.job.title,
+            'company': app.job.company,
+            'location': app.job.location,
+            'status': app.status,
+            'applied_at': app.applied_at.strftime('%d %b %Y'),
+        })
+    return Response(data)

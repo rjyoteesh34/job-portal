@@ -44,6 +44,34 @@ function JobDetail() {
       navigate('/login');
       return;
     }
+
+    // Validate all fields
+    if (!form.name.trim()) {
+      setError('Please enter your full name!');
+      return;
+    }
+    if (!form.email.trim()) {
+      setError('Please enter your email!');
+      return;
+    }
+    if (!form.email.includes('@')) {
+      setError('Please enter a valid email!');
+      return;
+    }
+    if (!form.phone.trim()) {
+      setError('Please enter your phone number!');
+      return;
+    }
+    if (!form.coverLetter.trim()) {
+      setError('Please write a cover letter!');
+      return;
+    }
+    if (!form.resume) {
+      setError('Please upload your resume!');
+      return;
+    }
+
+    setError('');
     setApplying(true);
     try {
       const formData = new FormData();
@@ -56,11 +84,14 @@ function JobDetail() {
       setSuccess('Application submitted successfully! ✅');
       setShowForm(false);
     } catch (err) {
-      setError('Already applied or error occurred!');
+      if (err.response?.status === 400) {
+        setError('You have already applied for this job!');
+      } else {
+        setError('Something went wrong. Please try again!');
+      }
     }
     setApplying(false);
   };
-
   if (loading) return (
     <Box display="flex" justifyContent="center" mt={5}>
       <CircularProgress />

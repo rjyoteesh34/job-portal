@@ -38,6 +38,7 @@ function Dashboard() {
   const [activeSection, setActiveSection] = useState('');
   const [activeTab, setActiveTab] = useState('edit');
   const [stats, setStats] = useState({ search_appearances: 0, recruiter_actions: 0 });
+  const [applications, setApplications] = useState([]);
   const [form, setForm] = useState({
     skills: '', phone: '', bio: '', role: 'seeker',
     education: '', employment: '', languages: '',
@@ -70,6 +71,11 @@ function Dashboard() {
           headers: { Authorization: `Bearer ${token}` }
         }).then(statsRes => {
           setStats(statsRes.data);
+        });
+        axios.get('http://127.0.0.1:8000/api/users/my-applications/', {
+          headers: { Authorization: `Bearer ${token}` }
+        }).then(appRes => {
+          setApplications(appRes.data);
         });
       })
       .catch(() => {
@@ -131,6 +137,7 @@ function Dashboard() {
   };
 
   const quickLinks = [
+    { label: 'My Applications', section: 'applications' },
     { label: 'Preference', section: 'preference' },
     { label: 'Education', section: 'education' },
     { label: 'Key Skills', section: 'skills' },
@@ -250,7 +257,6 @@ function Dashboard() {
               ))}
             </Grid>
 
-            {/* Tips */}
             <Paper elevation={0} sx={{ p: 3, borderRadius: 3, border: '1px solid #e0e0e0', mb: 3 }}>
               <Typography variant="h6" fontWeight="bold" color="#1a237e" mb={2}>
                 💡 Tips to Improve Visibility
@@ -275,7 +281,6 @@ function Dashboard() {
               ))}
             </Paper>
 
-            {/* Last 90 days */}
             <Paper elevation={0} sx={{ p: 3, borderRadius: 3, border: '1px solid #e0e0e0' }}>
               <Typography variant="h6" fontWeight="bold" color="#1a237e" mb={2}>
                 📊 Last 90 Days Activity
@@ -309,7 +314,6 @@ function Dashboard() {
             {/* LEFT SIDEBAR */}
             <Box sx={{ width: '300px', flexShrink: 0 }}>
 
-              {/* Profile Card */}
               <Paper elevation={0} sx={{ p: 3, borderRadius: 3, border: '1px solid #e0e0e0', mb: 3 }}>
                 <Box textAlign="center" mb={2}>
                   <Avatar sx={{ width: 80, height: 80, mx: 'auto', mb: 1, bgcolor: '#1565c0' }}>
@@ -402,10 +406,57 @@ function Dashboard() {
                 ))}
               </Paper>
 
-              </Box>
+            </Box>
 
-{/* RIGHT MAIN CONTENT */}
-<Box sx={{ flexGrow: 1 }}>
+            {/* RIGHT MAIN CONTENT */}
+            <Box sx={{ flexGrow: 1 }}>
+
+              {/* My Applications */}
+              <Paper elevation={0} id="applications"
+                sx={{ p: 3, borderRadius: 3, border: '1px solid #e0e0e0', mb: 2 }}>
+                <Box display="flex" alignItems="center" gap={1} mb={2}>
+                  <WorkIcon color="primary" />
+                  <Typography variant="h6" fontWeight="bold" color="#1a237e">
+                    My Applications
+                  </Typography>
+                </Box>
+                {applications.length === 0 ? (
+                  <Typography variant="body2" color="textSecondary">
+                    You haven't applied to any jobs yet!
+                  </Typography>
+                ) : (
+                  <Box>
+                    {applications.map((app, i) => (
+                      <Box key={i} sx={{
+                        p: 2, mb: 1, borderRadius: 2,
+                        border: '1px solid #e0e0e0',
+                        display: 'flex', justifyContent: 'space-between',
+                        alignItems: 'center', flexWrap: 'wrap', gap: 1
+                      }}>
+                        <Box>
+                          <Typography variant="subtitle2" fontWeight="bold">
+                            {app.job_title}
+                          </Typography>
+                          <Typography variant="body2" color="textSecondary">
+                            {app.company} • {app.location}
+                          </Typography>
+                          <Typography variant="caption" color="textSecondary">
+                            Applied on {app.applied_at}
+                          </Typography>
+                        </Box>
+                        <Chip
+                          label={app.status.toUpperCase()}
+                          color={
+                            app.status === 'accepted' ? 'success' :
+                            app.status === 'rejected' ? 'error' : 'warning'
+                          }
+                          size="small"
+                        />
+                      </Box>
+                    ))}
+                  </Box>
+                )}
+              </Paper>
 
               {/* Preference */}
               <Paper elevation={0} id="preference"
@@ -526,7 +577,6 @@ function Dashboard() {
                 </Box>
                 <Typography variant="body2" color="textSecondary" mb={2}>
                   Your resume is the first impression you make on potential employers.
-                  Craft it carefully to secure your desired job or internship.
                 </Typography>
                 {profile?.resume && (
                   <Box display="flex" alignItems="center" gap={1} mb={2}
@@ -554,7 +604,7 @@ function Dashboard() {
                 </Box>
               </Paper>
 
-              </Box>
+            </Box>
           </Box>
         )}
       </Container>

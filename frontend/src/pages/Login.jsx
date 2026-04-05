@@ -1,11 +1,17 @@
 import { useState } from 'react';
 import axios from 'axios';
-import { Container, TextField, Button, Typography, Box, Alert } from '@mui/material';
+import {
+  Container, TextField, Button, Typography, Box, Alert,
+  InputAdornment, IconButton
+} from '@mui/material';
 import { useNavigate } from 'react-router-dom';
+import VisibilityIcon from '@mui/icons-material/Visibility';
+import VisibilityOffIcon from '@mui/icons-material/VisibilityOff';
 
 function Login() {
   const [form, setForm] = useState({ username: '', password: '' });
   const [error, setError] = useState('');
+  const [showPassword, setShowPassword] = useState(false);
   const navigate = useNavigate();
 
   const handleChange = (e) => {
@@ -25,12 +31,40 @@ function Login() {
 
   return (
     <Container maxWidth="sm" sx={{ mt: 8 }}>
-      <Typography variant="h4" gutterBottom>Login</Typography>
+      <Typography variant="h4" gutterBottom fontWeight="bold" color="#1a237e">
+        Login
+      </Typography>
       {error && <Alert severity="error" sx={{ mb: 2 }}>{error}</Alert>}
       <Box display="flex" flexDirection="column" gap={2}>
-        <TextField label="Username" name="username" onChange={handleChange} fullWidth />
-        <TextField label="Password" name="password" type="password" onChange={handleChange} fullWidth />
-        <Button variant="contained" size="large" onClick={handleSubmit}>Login</Button>
+        <TextField
+          label="Username"
+          name="username"
+          onChange={handleChange}
+          fullWidth
+        />
+        <TextField
+          label="Password"
+          name="password"
+          type={showPassword ? 'text' : 'password'}
+          onChange={handleChange}
+          fullWidth
+          InputProps={{
+            endAdornment: (
+              <InputAdornment position="end">
+                <IconButton onClick={() => setShowPassword(!showPassword)}>
+                  {showPassword ? <VisibilityOffIcon /> : <VisibilityIcon />}
+                </IconButton>
+              </InputAdornment>
+            )
+          }}
+        />
+        <Button variant="contained" size="large" onClick={handleSubmit}
+          sx={{
+            borderRadius: 2, fontWeight: 'bold',
+            background: 'linear-gradient(90deg, #1a237e, #1565c0)'
+          }}>
+          Login
+        </Button>
         <Button href="/register">Don't have an account? Register</Button>
       </Box>
     </Container>
